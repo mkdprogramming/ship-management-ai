@@ -1,7 +1,7 @@
 """SQLite store for Ship Management AI (stdlib sqlite3, no ORM needed)."""
 import os, sqlite3
 
-DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./data/ship.db").replace("sqlite:///", "")
+DB_PATH = os.getenv("DATABASE_URL", "sqlite:////tmp/ship.db").replace("sqlite:///", "")
 
 def connect(path=None):
     p = path or DB_PATH
@@ -13,14 +13,14 @@ def connect(path=None):
 def init_db(path=None):
     conn = connect(path)
     conn.executescript("""
-    CREATE TABLE IF NOT EXISTS vessels (id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL, type TEXT, capacity_teu INTEGER, status TEXT DEFAULT 'active');
-    CREATE TABLE IF NOT EXISTS voyages (id INTEGER PRIMARY KEY AUTOINCREMENT,
-      vessel_id INTEGER, origin TEXT, destination TEXT, distance_nm REAL, speed_kn REAL,
-      weather TEXT DEFAULT 'calm', status TEXT DEFAULT 'planned');
-    CREATE TABLE IF NOT EXISTS maintenance (id INTEGER PRIMARY KEY AUTOINCREMENT,
-      vessel_id INTEGER, task TEXT, due_in_days INTEGER, priority TEXT DEFAULT 'medium');
-    """)
+CREATE TABLE IF NOT EXISTS vessels (id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL, type TEXT, capacity_teu INTEGER, status TEXT DEFAULT 'active');
+CREATE TABLE IF NOT EXISTS voyages (id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vessel_id INTEGER, origin TEXT, destination TEXT, distance_nm REAL, speed_kn REAL,
+    weather TEXT DEFAULT 'calm', status TEXT DEFAULT 'planned');
+CREATE TABLE IF NOT EXISTS maintenance (id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vessel_id INTEGER, task TEXT, due_in_days INTEGER, priority TEXT DEFAULT 'medium');
+""")
     if conn.execute("SELECT COUNT(*) FROM vessels").fetchone()[0] == 0:
         conn.executemany("INSERT INTO vessels (name,type,capacity_teu) VALUES (?,?,?)",
             [("MV Padma Star", "Container", 1200), ("MV Meghna Queen", "Bulk Carrier", 800),
